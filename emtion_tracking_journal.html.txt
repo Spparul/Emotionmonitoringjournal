@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Mental Health Tracker</title>
+    <!-- Load Tailwind CSS for modern aesthetics -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom CSS for visual polish */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+        }
+        .card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .result-box {
+            min-height: 80px;
+            transition: background-color 0.5s;
+            /* Default background style */
+            background-color: #f3f4f6;
+            border-left: 4px solid #9ca3af;
+        }
+        /* Color classes synced with Tailwind colors */
+        .joy { border-left-color: #3b82f6; background-color: #e0f2fe; }         /* Blue */
+        .sadness { border-left-color: #2563eb; background-color: #eff6ff; }     /* Indigo */
+        .anger { border-left-color: #dc2626; background-color: #fef2f2; }       /* Red */
+        .anxiety { border-left-color: #f59e0b; background-color: #fff8e6; }     /* Amber */
+        .neutral { border-left-color: #9ca3af; background-color: #e5e7eb; }     /* Gray */
+    </style>
+</head>
+<body>
+
+    <div class="max-w-3xl mx-auto p-4 sm:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">
+                Daily Mood Analyzer <span class="text-teal-600">🧠</span>
+            </h1>
+            <p class="text-gray-500">How was your day? Write a short journal entry or description below.</p>
+        </header>
+
+        <div class="card bg-white p-6 rounded-xl space-y-6">
+            
+            <!-- Input Section -->
+            <div>
+                <label for="journalEntry" class="block text-sm font-medium text-gray-700 mb-2">Describe Your Day (Journal Entry / Voice Input):</label>
+                
+                <div class="flex space-x-2">
+                    <textarea id="journalEntry" rows="6" placeholder="Example: I felt amazing after finally finishing the coding project. The client was happy, and my team was supportive. A great, positive day!"
+                              class="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-teal-500 focus:border-teal-500"></textarea>
+                    
+                    <button id="voiceButton" 
+                            class="bg-red-500 hover:bg-red-600 text-white p-3 rounded-xl transition duration-150 flex items-center justify-center disabled:bg-gray-400"
+                            title="Start Voice Recording">
+                        <svg id="micIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.632A8.969 9.969 0 0110 18c-2.404 0-4.603-.94-6.268-2.632L7 12V4h2v8l-3 3.368z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+                
+                <button id="analyzeButton" 
+                        class="mt-4 w-full bg-teal-600 text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition duration-150 disabled:bg-gray-400">
+                    Analyze My Mental Health Score
+                </button>
+            </div>
+            
+            <!-- Output Section -->
+            <div id="resultContainer" class="pt-4 border-t border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800 mb-3">Health Score:</h2>
+                
+                <div id="sentimentDisplay" class="result-box p-4 rounded-lg flex items-center">
+                    <span id="emojiIcon" class="text-3xl mr-4">🤖</span>
+                    <div>
+                        <p class="font-semibold text-xl mb-1 text-gray-800">Status: <span id="sentimentValue" class="text-gray-900">Ready to Analyze</span></p>
+                        <p class="text-sm text-gray-600">Confidence: <span id="confidenceValue">--</span></p>
+                    </div>
+                </div>
+                
+                <p id="voiceStatus" class="text-sm mt-2 text-center text-gray-600 hidden">Listening...</p>
+                <div id="errorContainer" class="text-red-500 mt-3 hidden"></div>
+                <div id="loadingIndicator" class="hidden text-center py-2">
+                    <svg class="animate-spin h-5 w-5 text-teal-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 bg-gray-100 rounded-lg">
+                <h3 class="text-lg font-bold text-gray-700">For Parents:</h3>
+                <p class="text-sm text-gray-600">This tool helps monitor your child's emotional baseline. Significant changes in the score or repeated negative entries may indicate a need for timely intervention or conversation.</p>
+                
+                <div class="mt-3 flex space-x-2">
+                    <input type="password" id="parentKeyInput" placeholder="Enter Parental Monitoring Key (parentsafe)" 
+                           class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    <button id="parentButton" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">View History</button>
+                </div>
+                <div id="parentOutput" class="mt-3 text-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const PARENT_KEY = 'parentsafe'; // <<<--- NEW MONITORING KEY
+        const LOCAL_STORAGE_KEY = 'mood_tracker_history';
+        const EMOTIONS = ['Joy', 'Sadness', 'Anger', 'Anxiety', 'Neutral']; // Target emotions for Gemini
+        
+        // --- DOM Elements ---
+        const journalEntry = document.getElementById('journalEntry');
+        const analyzeButton = document.getElementById('analyzeButton');
+        const voiceButton = document.getElementById('voiceButton');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const sentimentDisplay = document.getElementById('sentimentDisplay');
+        const sentimentValue = document.getElementById('sentimentValue');
+        const confidenceValue = document.getElementById('confidenceValue');
+        const errorContainer = document.getElementById('errorContainer');
+        const emojiIcon = document.getElementById('emojiIcon');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const parentButton = document.getElementById('parentButton');
+        const parentKeyInput = document.getElementById('parentKeyInput');
+        const parentOutput = document.getElementById('parentOutput');
+        
+        analyzeButton.disabled = false;
+
+        // --- 1. Utility Functions ---
+
+        async function fetchWithBackoff(url, options, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return response;
+                    } else if (response.status === 429 && i < retries - 1) {
+                        const delay = Math.pow(2, i) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    } else {
+                        // Log non-throttling error
+                        console.error(`Attempt ${i + 1} failed with status: ${response.status}`);
+                        // Read the full error response for better debugging
+                        const errorBody = await response.text();
+                        throw new Error(`API request failed with status ${response.status}. Body: ${errorBody.substring(0, 100)}...`);
+                    }
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                }
+            }
+        }
+        
+        // --- 2. Voice Recognition Setup (Unchanged) ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = function() {
+                voiceStatus.textContent = "Listening... Speak clearly now.";
+                voiceStatus.classList.remove('hidden');
+                voiceButton.classList.add('bg-green-500', 'animate-pulse');
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                journalEntry.value += transcript + '. ';
+            };
+
+            recognition.onend = function() {
+                voiceStatus.classList.add('hidden');
+                voiceButton.classList.remove('bg-green-500', 'animate-pulse');
+                analyzeEntry(); 
+            };
+
+            recognition.onerror = function(event) {
+                voiceStatus.textContent = "Voice input error: " + event.error;
+                voiceStatus.classList.remove('hidden');
+                voiceButton.classList.remove('bg-green-500', 'animate-pulse');
+            };
+            
+            voiceButton.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    if (e.name !== 'InvalidStateError') {
+                        console.error("Speech Recognition Error:", e);
+                    }
+                }
+            });
+        } else {
+            voiceButton.disabled = true;
+            voiceButton.title = "Voice input not supported in this browser.";
+        }
+        
+        // --- 3. Gemini API Analysis ---
+        async function analyzeWithGemini(entryText) {
+            const emotionList = EMOTIONS.join(', ');
+            
+            // System prompt forces the model to choose from the limited list of emotions.
+            const systemPrompt = `Analyze the user's journal entry for the most dominant emotion among the following ${EMOTIONS.length} labels: ${emotionList}. Do not provide any explanation, quotes, or extra text. Your entire response MUST be the single dominant emotion word ONLY.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: entryText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            
+            // CRITICAL FIX: The API key must be inserted here for local execution.
+            const apiKey = ""; // <<<--- KEY REMOVED FOR PUBLIC SAFETY
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            const result = await response.json();
+            const rawSentiment = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            
+            // Return high confidence since the model is performing the complex classification
+            if (rawSentiment && EMOTIONS.includes(rawSentiment)) {
+                return { sentiment: rawSentiment, confidence: 0.95 }; 
+            } else {
+                return { sentiment: 'Neutral', confidence: 0.50 };
+            }
+        }
+
+        // --- 4. Main Analysis Handler ---
+        async function analyzeEntry() {
+            const entryText = journalEntry.value.trim();
+
+            if (!entryText) {
+                updateUI("Awaiting Input...", 0.0, true);
+                return;
+            }
+            
+            analyzeButton.disabled = true;
+            loadingIndicator.classList.remove('hidden');
+            errorContainer.classList.add('hidden');
+            updateUI("Analyzing...", 0.0, false);
+
+
+            try {
+                const result = await analyzeWithGemini(entryText);
+                
+                updateUI(result.sentiment, result.confidence, false);
+                
+                // Store the result for parent monitoring
+                storeEntry(entryText, result.sentiment, result.confidence);
+
+            } catch (e) {
+                errorContainer.textContent = `Analysis failed. Check console for details. Error: ${e.message}`;
+                errorContainer.classList.remove('hidden');
+                updateUI("Error", 0.0, false);
+            } finally {
+                analyzeButton.disabled = false;
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        // --- 5. UI Update Logic ---
+        function updateUI(sentiment, confidence, isInitial = false) {
+            confidenceValue.textContent = confidence ? confidence.toFixed(2) : '--';
+            sentimentValue.textContent = sentiment;
+
+            sentimentDisplay.classList.remove('joy', 'sadness', 'anger', 'anxiety', 'neutral');
+            
+            let emoji = "🤔";
+
+            if (isInitial || sentiment === "Awaiting Input..." || sentiment === "Ready to Analyze" || sentiment === "Analyzing..." || sentiment === "Error") {
+                 sentimentDisplay.classList.add('neutral');
+                 emoji = (sentiment === "Analyzing...") ? "⏳" : "🤖";
+            } else if (sentiment === 'Joy') {
+                sentimentDisplay.classList.add('joy');
+                emoji = "🤩";
+            } else if (sentiment === 'Sadness') {
+                sentimentDisplay.classList.add('sadness');
+                emoji = "😥";
+            } else if (sentiment === 'Anger') {
+                sentimentDisplay.classList.add('anger');
+                emoji = "😡";
+            } else if (sentiment === 'Anxiety') {
+                sentimentDisplay.classList.add('anxiety');
+                emoji = "😬";
+            } else {
+                sentimentDisplay.classList.add('neutral');
+                emoji = "😐";
+            }
+            
+            emojiIcon.textContent = emoji;
+        }
+        
+        // --- 6. Parental Monitoring Logic (Unchanged) ---
+        
+        function getHistory() {
+            try {
+                const history = localStorage.getItem(LOCAL_STORAGE_KEY);
+                return history ? JSON.parse(history) : [];
+            } catch (e) {
+                console.error("Error accessing localStorage:", e);
+                return [];
+            }
+        }
+        
+        function storeEntry(text, sentiment, confidence) {
+            const history = getHistory();
+            const timestamp = new Date().toLocaleString();
+            
+            history.push({
+                date: timestamp,
+                sentiment: sentiment,
+                confidence: confidence.toFixed(2),
+                entry: text
+            });
+            
+            if (history.length > 30) {
+                history.shift();
+            }
+            
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(history));
+        }
+
+        function displayHistory() {
+            const key = parentKeyInput.value;
+            parentOutput.innerHTML = '';
+            
+            if (key !== PARENT_KEY) {
+                parentOutput.textContent = "❌ Incorrect monitoring key.";
+                return;
+            }
+            
+            const history = getHistory();
+            if (history.length === 0) {
+                parentOutput.textContent = "No entries recorded yet.";
+                return;
+            }
+            
+            // Helper function to map emotion to display color class
+            const getEmotionClass = (emotion) => {
+                switch(emotion) {
+                    case 'Joy': return 'text-blue-600';
+                    case 'Sadness': return 'text-indigo-600';
+                    case 'Anger': return 'text-red-600';
+                    case 'Anxiety': return 'text-amber-600';
+                    default: return 'text-gray-600';
+                }
+            };
+            
+            // Create table for displaying history
+            const tableHtml = `
+                <table class="w-full text-left text-xs mt-3">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-1">Date</th>
+                            <th class="p-1">Mood</th>
+                            <th class="p-1">Confidence</th>
+                            <th class="p-1">Entry Snippet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${history.reverse().map(item => `
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-1">${item.date}</td>
+                                <td class="p-1 font-bold ${getEmotionClass(item.sentiment)}">${item.sentiment}</td>
+                                <td class="p-1">${item.confidence}</td>
+                                <td class="p-1 truncate max-w-xs">${item.entry.substring(0, 50)}...</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            parentOutput.innerHTML = tableHtml;
+        }
+
+        // --- 7. Initial setup and event listeners ---
+        analyzeButton.addEventListener('click', analyzeEntry);
+        
+        journalEntry.addEventListener('input', () => {
+            analyzeButton.disabled = journalEntry.value.trim().length === 0;
+            updateUI("Ready to Analyze", 0.0, true);
+        });
+
+        parentButton.addEventListener('click', displayHistory);
+        
+        // Initial setup on load
+        updateUI("Ready to Analyze", 0.0, true);
+        
+    </script>
+</body>
+</html>
